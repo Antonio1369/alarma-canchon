@@ -167,6 +167,7 @@ npm run lint
 ## 📄 Licencia
 
 Este proyecto es privado y pertenece a La Cabanita de Jesús.
+Desarrollado por Marco Cuenca 2026
 
 ## 👥 Contacto
 
