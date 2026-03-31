@@ -1,14 +1,23 @@
 import axios, { AxiosInstance, AxiosError } from 'axios';
 import { LoginRequest, LoginResponse, RefreshResponse, SirenStatus, SirenUpdateRequest } from '../types/api';
 
-const BASE_URL = 'https://cctv.lacabanitadejesus.edu.pe';
+const DEFAULT_BASE_URL = 'https://cctv.lacabanitadejesus.edu.pe';
+const BASE_URL = (import.meta.env.VITE_API_BASE_URL || DEFAULT_BASE_URL).replace(/\/$/, '');
 
 class ApiService {
   private api: AxiosInstance;
+  private authApi: AxiosInstance;
   private accessToken: string | null = null;
   private refreshToken: string | null = null;
 
   constructor() {
+    this.authApi = axios.create({
+      baseURL: BASE_URL,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+
     this.api = axios.create({
       baseURL: BASE_URL,
       headers: {
@@ -80,7 +89,7 @@ class ApiService {
   // LOGIN
   async login(credentials: LoginRequest): Promise<LoginResponse> {
     try {
-      const response = await this.api.post<LoginResponse>('/api/token/', credentials);
+      const response = await this.authApi.post<LoginResponse>('/api/token/', credentials);
       this.saveTokens(response.data.access, response.data.refresh);
       return response.data;
     } catch (error: unknown) {
@@ -98,11 +107,11 @@ class ApiService {
     }
 
     try {
-      const response = await axios.post<RefreshResponse>(
-        `${BASE_URL}/api/token/refresh/`,
+      const response = await this.authApi.post<RefreshResponse>(
+        '/api/token/refresh/',
         { refresh: this.refreshToken }
       );
-      
+
       this.accessToken = response.data.access;
       localStorage.setItem('access_token', response.data.access);
       return response.data.access;
