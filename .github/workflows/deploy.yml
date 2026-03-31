@@ -1,0 +1,24 @@
+name: Deploy
+on:
+  push:
+    branches:
+      - main
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get Github action IP
+        id: ip
+        uses: haythem/public-ip@v1.2
+
+      - name: Cloning repo
+        uses: actions/checkout@v2
+        with:
+          fetch-depth: 0
+
+      - name: Dokku
+        uses: dokku/github-action@v1.0.1
+        with:
+          git_push_flags: '--force'
+          git_remote_url: 'ssh://dokku@cctv.lacabanitadejesus.edu.pe:22/alarma-canchon'
+          ssh_private_key: ${{ secrets.PRIVATE_KEY_SSH }}
